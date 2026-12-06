@@ -1,0 +1,164 @@
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+
+// Using I2C instead of SPI on pins 16 and 17
+&spi0 {
+    status = "disabled";
+};
+
+&i2c0_default {
+    group1 {
+        pinmux = <I2C0_SDA_P16>, <I2C0_SCL_P17>;
+    };
+};
+//
+
+&i2c0 {
+
+    lcd_io: gpio_ic@27 {
+        compatible = "nxp,pcf857x";
+        reg = <0x27>;
+        gpio-controller;
+        #gpio-cells = <2>;
+        ngpios = <8>;
+
+        // sets the IC's gpio 1 to 0V before boot, keeping the LCD's R/W pin in write mode
+        lcd-rw-hog {
+            gpio-hog;
+            gpios = <1 GPIO_ACTIVE_HIGH>;
+            output-low;
+        };
+    };
+
+};
+
+&pinctrl {
+    pwm_leds_default: pwm_leds_default {
+        group1 {
+            pinmux = <PWM_1A_P2>, <PWM_1B_P3>, <PWM_2A_P4>,
+                     <PWM_6B_P13>, <PWM_7A_P14>, <PWM_7B_P15>;
+        };
+    };
+};
+
+&pwm {
+    status = "okay";
+    pinctrl-0 = <&pwm_leds_default>;
+    pinctrl-names = "default";
+};
+
+// ROOT
+/ {
+    buttons: buttons {
+        compatible = "gpio-keys";
+        debounce-interval-ms = <30>;
+
+        footswitch_A: button_0 {
+            gpios = <&gpio0 21 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+            zephyr,code = <INPUT_KEY_0>;
+        };
+
+        footswitch_B: button_1 {
+            gpios = <&gpio0 20 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+            zephyr,code = <INPUT_KEY_1>;
+        };
+
+        footswitch_C: button_2 {
+
+            gpios = <&gpio0 19 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+            zephyr,code = <INPUT_KEY_2>;
+        };
+
+        footswitch_D: button_3 {
+            gpios = <&gpio0 18 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+            zephyr,code = <INPUT_KEY_3>;
+        };
+
+        footswitch_E: button_4 {
+            gpios = <&gpio0 26 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+            zephyr,code = <INPUT_KEY_4>;
+        };
+
+        footswitch_F: button_5 {
+            gpios = <&gpio0 22 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+            zephyr,code = <INPUT_KEY_5>;
+        };
+    };
+
+    encoder: encoder {
+        compatible = "gpio-qdec";
+
+        gpios = <&gpio0 12 (GPIO_PULL_UP | GPIO_ACTIVE_HIGH)>,
+                <&gpio0 11 (GPIO_PULL_UP | GPIO_ACTIVE_HIGH)>;
+        steps-per-period= <2>;
+        zephyr,axis = <INPUT_REL_WHEEL>;
+        sample-time-us = <2000>;
+        idle-timeout-ms = <200>;
+
+    };
+
+    encoder_keys: encoder_keys {
+        compatible = "gpio-keys";
+        debounce-interval-ms = <30>;
+
+        encoder_btn: encoder_btn {
+            gpios = <&gpio0 28 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+            zephyr,code = <INPUT_KEY_6>;
+        };
+    };
+
+    longpress {
+        compatible ="zephyr,input-longpress";
+        input = <&buttons>;
+        input-codes = <INPUT_KEY_0>, <INPUT_KEY_1>, <INPUT_KEY_2>, <INPUT_KEY_3>, <INPUT_KEY_4>, <INPUT_KEY_5>, <INPUT_KEY_6>;
+        short-codes = <INPUT_KEY_A>, <INPUT_KEY_B>, <INPUT_KEY_C>, <INPUT_KEY_D>, <INPUT_KEY_E>, <INPUT_KEY_F>, <INPUT_KEY_G>;
+        long-codes = <INPUT_KEY_H>, <INPUT_KEY_I>, <INPUT_KEY_J>, <INPUT_KEY_K>, <INPUT_KEY_L>, <INPUT_KEY_M>, <INPUT_KEY_N>;
+        long-delay-ms = <1000>;
+    };
+
+
+    pwmLEDs {
+        compatible = "pwm-leds";
+         led_A: led_0 {
+             pwms = <&pwm 15 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+         };
+         led_B: led_1 {
+             pwms = <&pwm 14 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+         };
+
+         led_C: led_2 {
+             pwms = <&pwm 13 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+         };
+
+        led_D: led_3 {
+            pwms = <&pwm 2 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+        };
+
+        led_E: led_4 {
+            pwms = <&pwm 3 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+        };
+
+        led_F: led_5 {
+            pwms = <&pwm 4 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+        };
+    };
+
+    lcd: lcd {
+        compatible = "hit,hd44780";
+        columns = <20>;
+        rows = <4>;
+        mode = <4>; // only D4 to D7 are wired
+        boot-delay-ms = <100>;
+
+        register-select-gpios = <&lcd_io 0 GPIO_ACTIVE_HIGH>;
+		enable-gpios = <&lcd_io 2 GPIO_ACTIVE_HIGH>;
+		backlight-gpios = <&lcd_io 3 GPIO_ACTIVE_HIGH>;
+
+		data-bus-gpios = <0>, <0>, <0>, <0>,
+            <&lcd_io 4 GPIO_ACTIVE_HIGH>,
+			<&lcd_io 5 GPIO_ACTIVE_HIGH>,
+			<&lcd_io 6 GPIO_ACTIVE_HIGH>,
+			<&lcd_io 7 GPIO_ACTIVE_HIGH>;
+    };
+};
+

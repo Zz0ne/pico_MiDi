@@ -1,0 +1,12 @@
+# Build output
+build/
+build-*/
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+.cache/
+
+# OS clutter
+.DS_Store
