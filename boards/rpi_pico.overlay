@@ -49,7 +49,7 @@
 
 // ROOT
 / {
-    buttons: buttons {
+    footswitches: footswitches {
         compatible = "gpio-keys";
         debounce-interval-ms = <30>;
 
@@ -85,6 +85,15 @@
         };
     };
 
+    footswitch_longpress: footswitch_longpress {
+        compatible ="zephyr,input-longpress";
+        input = <&footswitches>;
+        input-codes = <INPUT_KEY_0>, <INPUT_KEY_1>, <INPUT_KEY_2>, <INPUT_KEY_3>, <INPUT_KEY_4>, <INPUT_KEY_5>;
+        short-codes = <INPUT_KEY_A>, <INPUT_KEY_B>, <INPUT_KEY_C>, <INPUT_KEY_D>, <INPUT_KEY_E>, <INPUT_KEY_F>;
+        long-codes = <INPUT_KEY_H>, <INPUT_KEY_I>, <INPUT_KEY_J>, <INPUT_KEY_K>, <INPUT_KEY_L>, <INPUT_KEY_M>;
+        long-delay-ms = <1000>;
+    };
+
     encoder: encoder {
         compatible = "gpio-qdec";
 
@@ -107,15 +116,14 @@
         };
     };
 
-    longpress {
+    encoder_btn_longpress: encoder_btn_longpress {
         compatible ="zephyr,input-longpress";
-        input = <&buttons>;
-        input-codes = <INPUT_KEY_0>, <INPUT_KEY_1>, <INPUT_KEY_2>, <INPUT_KEY_3>, <INPUT_KEY_4>, <INPUT_KEY_5>, <INPUT_KEY_6>;
-        short-codes = <INPUT_KEY_A>, <INPUT_KEY_B>, <INPUT_KEY_C>, <INPUT_KEY_D>, <INPUT_KEY_E>, <INPUT_KEY_F>, <INPUT_KEY_G>;
-        long-codes = <INPUT_KEY_H>, <INPUT_KEY_I>, <INPUT_KEY_J>, <INPUT_KEY_K>, <INPUT_KEY_L>, <INPUT_KEY_M>, <INPUT_KEY_N>;
+        input = <&encoder_keys>;
+        input-codes = <INPUT_KEY_6>;
+        short-codes = <INPUT_KEY_G>;
+        long-codes =  <INPUT_KEY_N>;
         long-delay-ms = <1000>;
     };
-
 
     pwmLEDs {
         compatible = "pwm-leds";
